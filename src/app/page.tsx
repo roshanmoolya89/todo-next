@@ -1,6 +1,34 @@
+"use client";
 import Image from "next/image";
+import { useEffect, useState } from "react";
+import { useSelector } from "react-redux";
+import { useAppDispatch } from "../store";
+import { useGetTodosQuery } from "../store/api/todo/queries";
+import { addTodos, getTodos, removeTodo, TodoState } from "../store/todo";
 
 export default function Home() {
+  const { data, isFetching, refetch } = useGetTodosQuery();
+  const dispatch = useAppDispatch();
+  const useTodos = useSelector(getTodos);
+
+  const [isEditing, setIsEditing] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (isFetching || !data?.data) return;
+
+    const todos: TodoState[] =
+      data.data.map(
+        (todo) =>
+          ({
+            id: todo._id,
+            title: todo.title,
+            completed: todo.completed,
+          }) as TodoState,
+      ) ?? [];
+
+    dispatch(addTodos(todos));
+  }, [isFetching, data, dispatch]);
+
   return (
     <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
       <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
@@ -58,6 +86,63 @@ export default function Home() {
           >
             Documentation
           </a>
+        </div>
+        <div>
+          {useTodos.length > 0 ? (
+            useTodos.map((todo, index) => (
+              <div
+                key={todo.id}
+                className="w-full h-auto flex items-center gap-5 border border-white rounded-md shadow-md px-4 py-3"
+              >
+                <p>{index + 1 + "."}</p>
+
+                {!isEditing ? (
+                  <>
+                    <p>{todo.title}</p>
+                    <button
+                      className="bg-white px-1.5 py-1 rounded-md text-black hover:bg-white/80 hover:scale-95 transition-all"
+                      onClick={() => setIsEditing(true)}
+                    >
+                      Edit
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <input
+                      className="border border-yellow-500 rounded-md p-1.5 focus:outline focus:outline-green-700"
+                      value={todo.title}
+                    ></input>
+                    <button
+                      className="bg-white px-1.5 py-1 rounded-md text-black hover:bg-white/80 hover:scale-95 transition-all"
+                      onClick={() => setIsEditing(false)}
+                    >
+                      ok
+                    </button>
+                  </>
+                )}
+
+                <button
+                  key={"editBtn"}
+                  className="bg-white px-1.5 py-1 rounded-md text-black hover:bg-white/80 hover:scale-95 transition-all"
+                  onClick={() => dispatch(removeTodo(todo))}
+                >
+                  Remove
+                </button>
+              </div>
+            ))
+          ) : (
+            <div className="w-full h-auto flex items-center gap-5 border border-white rounded-md shadow-md px-4 py-3">
+              <p>No Tasks Found</p>
+              <button
+                className="bg-white px-1.5 py-1 rounded-md text-black hover:bg-white/80 hover:scale-95 transition-all"
+                onClick={() => {
+                  refetch();
+                }}
+              >
+                Refech
+              </button>
+            </div>
+          )}
         </div>
       </main>
     </div>

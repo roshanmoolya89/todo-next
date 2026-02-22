@@ -10,7 +10,7 @@ export interface BaseResponse {
 }
 
 export interface TaskDTO {
-  id?: string;
+  _id?: string;
   title?: string;
   completed?: boolean;
 }
@@ -21,7 +21,7 @@ export interface TaskUpdateDTO {
 }
 
 export type ResponseTaskDTOResponse = BaseResponse & {
-  data?: TaskDTO;
+  data?: TaskDTO[];
 };
 
 export type GetTasksParams = {
